@@ -1,0 +1,1 @@
+{"version":3,"file":"finance.resources.d.ts","sourceRoot":"","sources":["../../../src/modules/finance/finance.resources.ts"],"names":[],"mappings":"AAAA,OAAO,EAAyC,gBAAgB,EAAE,MAAM,kBAAkB,CAAC;AAE3F,qBAAa,gBAAgB;IAgBrB,aAAa,CAAC,GAAG,EAAE,MAAM,EAAE,GAAG,EAAE,gBAAgB;;;;;;;IA6DhD,mBAAmB,CAAC,GAAG,EAAE,MAAM,EAAE,GAAG,EAAE,gBAAgB;;;;;;;CAuC7D"}

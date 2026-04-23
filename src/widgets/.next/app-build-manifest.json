@@ -1,0 +1,54 @@
+{
+  "pages": {
+    "/finance-budget-result/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/finance-budget-result/page.js"
+    ],
+    "/layout": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/layout.js"
+    ],
+    "/finance-expense-analysis/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/finance-expense-analysis/page.js"
+    ],
+    "/bank-statement-analysis/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/bank-statement-analysis/page.js"
+    ],
+    "/loan-payment-result/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/loan-payment-result/page.js"
+    ],
+    "/investment-suggestions/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/investment-suggestions/page.js"
+    ],
+    "/credit-report-summary/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/credit-report-summary/page.js"
+    ],
+    "/loan-eligibility-result/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/loan-eligibility-result/page.js"
+    ],
+    "/loan-comparison-result/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/loan-comparison-result/page.js"
+    ],
+    "/loan-closure-strategy/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/loan-closure-strategy/page.js"
+    ]
+  }
+}

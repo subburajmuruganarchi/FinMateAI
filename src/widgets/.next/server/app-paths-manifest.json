@@ -1,0 +1,11 @@
+{
+  "/finance-budget-result/page": "app/finance-budget-result/page.js",
+  "/bank-statement-analysis/page": "app/bank-statement-analysis/page.js",
+  "/investment-suggestions/page": "app/investment-suggestions/page.js",
+  "/finance-expense-analysis/page": "app/finance-expense-analysis/page.js",
+  "/loan-payment-result/page": "app/loan-payment-result/page.js",
+  "/loan-eligibility-result/page": "app/loan-eligibility-result/page.js",
+  "/loan-comparison-result/page": "app/loan-comparison-result/page.js",
+  "/credit-report-summary/page": "app/credit-report-summary/page.js",
+  "/loan-closure-strategy/page": "app/loan-closure-strategy/page.js"
+}

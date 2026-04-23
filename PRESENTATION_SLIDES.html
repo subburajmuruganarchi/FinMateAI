@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Personal Finance & Loan Advisor — Presentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0c0f14;
+      color: #e2e6eb;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem 4rem 5rem;
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, rgba(45, 112, 178, 0.15), transparent 50%),
+                  linear-gradient(180deg, #111318 0%, #0c0f14 100%);
+      overflow-y: auto;
+    }
+    .slide.active { display: flex; }
+
+    .slide h1 {
+      font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #fff;
+      letter-spacing: -0.03em;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .slide h2 {
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .slide h3 {
+      font-size: 0.95rem;
+      color: #60a5fa;
+      margin: 1rem 0 0.5rem;
+      text-align: left;
+      font-weight: 600;
+    }
+    .slide p {
+      font-size: clamp(0.9rem, 1.6vw, 1.05rem);
+      line-height: 1.6;
+      color: #94a3b8;
+      max-width: 700px;
+      text-align: center;
+    }
+    .slide .content-left p,
+    .slide .content-left li { text-align: left; }
+    .slide ul {
+      list-style: none;
+      max-width: 100%;
+      width: 100%;
+    }
+    .slide li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      font-size: clamp(0.875rem, 1.5vw, 1rem);
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .slide li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.75em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #60a5fa;
+    }
+
+    .title-slide h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin-bottom: 1rem; }
+    .title-slide .subtitle { font-size: 1.1rem; color: #94a3b8; max-width: 480px; }
+
+    .content-left {
+      width: 100%;
+      max-width: min(1000px, 92vw);
+      text-align: left;
+      margin: 0 auto;
+    }
+    .content-left h2 { text-align: left; text-transform: none; color: #e2e6eb; margin-bottom: 1rem; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 900px;
+      width: 100%;
+      text-align: left;
+    }
+    .two-col h3 { font-size: 0.95rem; color: #60a5fa; margin-bottom: 0.5rem; font-weight: 600; }
+    .two-col p, .two-col ul { font-size: 0.9rem; text-align: left; color: #94a3b8; }
+    .two-col li { font-size: 0.875rem; color: #cbd5e1; padding-left: 1.25rem; }
+    .two-col li::before { background: #3b82f6; }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 920px;
+      width: 100%;
+      text-align: left;
+    }
+    .three-col h3 { font-size: 0.9rem; color: #60a5fa; margin-bottom: 0.5rem; font-weight: 600; }
+    .three-col ul { font-size: 0.8rem; max-width: none; }
+    .three-col li { font-size: 0.8rem; padding: 0.35rem 0; color: #cbd5e1; padding-left: 1.25rem; }
+    .three-col li::before { background: #3b82f6; }
+
+    .detail-list { max-width: 100%; width: 100%; text-align: left; }
+    .detail-list li { margin: 0.15rem 0; }
+    @media (min-width: 900px) {
+      .content-left .detail-list { column-count: 2; column-gap: 2.5rem; }
+      .content-left .detail-list li { break-inside: avoid; }
+    }
+
+    .code {
+      font-family: ui-monospace, 'SF Mono', monospace;
+      background: rgba(59, 130, 246, 0.12);
+      padding: 0.2em 0.5em;
+      border-radius: 6px;
+      font-size: 0.85em;
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .example-block {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(71, 85, 105, 0.5);
+      padding: 1rem 1.25rem;
+      margin: 0.6rem 0;
+      text-align: left;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      max-width: 600px;
+      color: #cbd5e1;
+    }
+
+    .nav {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.75rem;
+      z-index: 10;
+    }
+    .nav button {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 0.55rem 1.25rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .nav button:hover { background: rgba(59, 130, 246, 0.25); }
+    .slide-num {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 2rem;
+      color: #64748b;
+      font-size: 0.8rem;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1. Title -->
+  <div class="slide active title-slide" data-slide="1">
+    <h2 style="color: #60a5fa; text-transform: none; margin-bottom: 0.5rem;">NitroStack MCP</h2>
+    <h1>AI Personal Finance & Loan Advisor</h1>
+    <p class="subtitle">Unified credit, loans, budget, and investment guidance — powered by conversational AI and structured widgets.</p>
+  </div>
+
+  <!-- 2. Strategic rationale -->
+  <div class="slide content-left" data-slide="2">
+    <h2>Strategic Rationale</h2>
+    <p style="margin-bottom: 1rem; text-align: left;">Consumers and advisors today use fragmented tools for credit, loans, budgeting, and investments—with no single platform for actionable, personalized guidance.</p>
+    <ul>
+      <li>Credit reports are difficult to interpret and act upon</li>
+      <li>Loan payoff strategies (e.g. Avalanche vs Snowball) are not consistently understood</li>
+      <li>Budget and expense tracking are dispersed across multiple systems</li>
+      <li>Investment guidance is often generic and not tied to the user’s actual profile</li>
+      <li>No single assistant has visibility into the user’s full financial picture</li>
+    </ul>
+    <p style="margin-top: 1.5rem;"><strong style="color:#60a5fa;">Proposal:</strong> A single NitroStack MCP application that unifies credit, loans, budget, investments, and an AI advisor with structured output widgets.</p>
+  </div>
+
+  <!-- 3. Key deliverables -->
+  <div class="slide content-left" data-slide="3">
+    <h2>Key Deliverables</h2>
+    <p style="margin-bottom: 1rem; text-align: left;">One integrated application for end-to-end financial management, driven by natural language and MCP tools.</p>
+    <ul class="detail-list">
+      <li><strong>Credit report analysis</strong> — Ingest JSON credit reports; output score, debt, utilization, and actionable recommendations</li>
+      <li><strong>Loan management</strong> — EMI calculation, eligibility checks, loan comparison, and optimal payoff strategy (Avalanche/Snowball, timeline, interest savings)</li>
+      <li><strong>Budget & expense analysis</strong> — Budget calculation from income/expenses; category-level expense analysis and insights</li>
+      <li><strong>Investment planning</strong> — Personalized suggestions by risk tolerance, goals (e.g. retirement), and time horizon</li>
+      <li><strong>AI financial advisor</strong> — Conversational agent using stored profile and uploaded data for contextual advice</li>
+      <li><strong>Structured output widgets</strong> — Dedicated UI per analysis (credit summary, budget, loan payoff, eligibility, investments)</li>
+    </ul>
+  </div>
+
+  <!-- 4. Key insights -->
+  <div class="slide content-left" data-slide="4">
+    <h2>Key Insights</h2>
+    <p style="margin-bottom: 1rem; text-align: left;">Findings from the build and their implications.</p>
+    <ul class="detail-list">
+      <li><strong>Unified experience</strong> — A single MCP app can serve credit, loans, budget, and investments in one flow, reducing context-switching</li>
+      <li><strong>Conversation + tools + widgets</strong> — Natural language drives tool selection; structured widgets make outcomes clear and shareable</li>
+      <li><strong>Modular architecture</strong> — Separate finance, loan, and advisor modules allow targeted extension or replacement (e.g. live APIs)</li>
+      <li><strong>Profile-driven context</strong> — A stored financial profile enables consistent, personalized advice across tools and the advisor</li>
+      <li><strong>Loan payoff as differentiator</strong> — Avalanche/Snowball with timeline and interest savings directly addresses “what to prioritize”</li>
+      <li><strong>Prompt design</strong> — Well-defined prompts (financial_advisor, budget, eligibility) guide correct tool use and appropriate disclaimers</li>
+    </ul>
+  </div>
+
+  <!-- 5. Finance module -->
+  <div class="slide content-left" data-slide="5">
+    <h2>Finance Module — Capabilities</h2>
+    <ul class="detail-list">
+      <li><strong>upload_credit_report</strong> — Parse credit report JSON; output Credit Report Summary: score, rating, total debt, payment history, utilization, recommendations</li>
+      <li><strong>store_user_financial_profile</strong> — Persist salary, expenses, loans, credit info; output profile summary with DTI and available savings</li>
+      <li><strong>calculate_budget</strong> — Income and expenses → Budget widget: breakdown, savings rate, recommendations (e.g. 50/30/20)</li>
+      <li><strong>analyze_expenses</strong> — Pattern analysis → Expense widget: category breakdown and insights</li>
+      <li><strong>get_investment_suggestions</strong> — Profile, risk, goals → Investment suggestions widget: product and allocation recommendations</li>
+    </ul>
+    <p style="margin-top: 1rem; font-size: 0.9rem;">Resources: <span class="code">finance://categories</span>, <span class="code">finance://budget_guidelines</span></p>
+  </div>
+
+  <!-- 6. Loan module -->
+  <div class="slide content-left" data-slide="6">
+    <h2>Loan Module — Capabilities</h2>
+    <ul class="detail-list">
+      <li><strong>analyze_loans_and_suggest_closure_strategy</strong> — Full loan analysis, EMIs, rate-based prioritization → Loan Closure Strategy: total debt, monthly payments, DTI, payoff order (Avalanche/Snowball), timeline, interest savings, allocation plan</li>
+      <li><strong>calculate_loan_payment</strong> — Principal, rate, term → Loan payment widget (EMI and total interest)</li>
+      <li><strong>check_loan_eligibility</strong> — Income, debt, credit score → Eligibility widget with approval likelihood and recommendations</li>
+      <li><strong>compare_loan_options</strong> — Multiple offers → Comparison widget with recommended option and savings</li>
+    </ul>
+    <p style="margin-top: 0.75rem; font-size: 0.9rem;">Resources: <span class="code">loan://types</span>, <span class="code">loan://eligibility_criteria</span></p>
+  </div>
+
+  <!-- 7. AI Advisor -->
+  <div class="slide content-left" data-slide="7">
+    <h2>AI Financial Advisor</h2>
+    <p style="margin-bottom: 1rem; text-align: left;">The <span class="code">financial_advisor</span> prompt drives a conversational agent that provides guidance using the user’s stored profile and uploaded or analyzed data.</p>
+    <ul class="detail-list">
+      <li>Addresses questions on budgeting, saving, investing, and debt</li>
+      <li>References credit report, loans, and budget results when recommending next steps</li>
+      <li>Supports multi-step workflows (e.g. “improve credit” → “pay down high-interest debt”)</li>
+    </ul>
+    <h3>Sample prompts</h3>
+    <div class="example-block">How can I improve my credit score?</div>
+    <div class="example-block">What is the best way to pay off my debt?</div>
+    <div class="example-block">Should I invest in stocks or bonds?</div>
+  </div>
+
+  <!-- 8. Output widgets -->
+  <div class="slide content-left" data-slide="8">
+    <h2>Structured Output Widgets</h2>
+    <p style="margin-bottom: 1rem; text-align: left;">Each capability exposes a dedicated widget for clear, shareable presentation of results.</p>
+    <div class="three-col">
+      <div>
+        <h3>Finance</h3>
+        <ul>
+          <li>credit-report-summary</li>
+          <li>finance-budget-result</li>
+          <li>finance-expense-analysis</li>
+          <li>investment-suggestions</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Loans</h3>
+        <ul>
+          <li>loan-payment-result</li>
+          <li>loan-eligibility-result</li>
+          <li>loan-closure-strategy</li>
+          <li>loan-comparison-result</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Other</h3>
+        <ul>
+          <li>calculator-result</li>
+          <li>bank-statement-analysis</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top: 1rem; font-size: 0.875rem;">Widget development server: <span class="code">http://localhost:3001</span></p>
+  </div>
+
+  <!-- 9. Architecture -->
+  <div class="slide content-left" data-slide="9">
+    <h2>Architecture & Project Structure</h2>
+    <div class="two-col">
+      <div>
+        <h3>src/modules/</h3>
+        <ul>
+          <li><strong>finance/</strong> — finance.module, tools, resources, prompts</li>
+          <li><strong>loan/</strong> — loan.module, tools, resources, prompts</li>
+          <li><strong>advisor/</strong> — advisor.module, advisor.prompts (financial_advisor)</li>
+          <li><strong>calculator/</strong> — calculator module</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Other</h3>
+        <ul>
+          <li><strong>widgets/app/</strong> — Next.js widget routes (one per widget)</li>
+          <li><strong>integrations/</strong> — financial-apis (currency, stock, bank, credit placeholders)</li>
+          <li><strong>app.module.ts</strong> — Root @McpApp</li>
+          <li><strong>index.ts</strong> — Bootstrap</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top: 1rem; font-size: 0.875rem;">Dual transport: STDIO (direct) and HTTP (remote). Configurable in Studio → Settings.</p>
+  </div>
+
+  <!-- 10. Technology -->
+  <div class="slide content-left" data-slide="10">
+    <h2>Technology Stack</h2>
+    <div class="two-col">
+      <div>
+        <h3>Backend & AI</h3>
+        <ul>
+          <li>NitroStack MCP — tools, prompts, resources</li>
+          <li>TypeScript — modules, integrations, user-state service</li>
+          <li>Dual transport: STDIO + HTTP</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Frontend & tooling</h3>
+        <ul>
+          <li>NitroStudio — Chat + Tools + Resources at localhost:3000</li>
+          <li>Next.js widgets — per-tool UI, port 3001</li>
+          <li>Hot reload for server and widgets</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top: 1rem; font-size: 0.875rem;"><span class="code">npm run dev</span> — MCP server, Studio (port 3000), Widgets (port 3001)</p>
+  </div>
+
+  <!-- 11. User flow -->
+  <div class="slide content-left" data-slide="11">
+    <h2>End-to-End User Flow</h2>
+    <ol class="detail-list" style="list-style: none; padding-left: 0;">
+      <li style="padding-left: 0;"><strong style="color:#60a5fa;">1.</strong> “Upload my credit report” → upload_credit_report → Credit Report Summary</li>
+      <li style="padding-left: 0;"><strong style="color:#60a5fa;">2.</strong> “Store my profile: salary ₹75,000, rent ₹20,000, credit card ₹50,000” → store_user_financial_profile</li>
+      <li style="padding-left: 0;"><strong style="color:#60a5fa;">3.</strong> “Analyze my loans and suggest payoff strategy” → analyze_loans_and_suggest_closure_strategy → Loan Closure Strategy</li>
+      <li style="padding-left: 0;"><strong style="color:#60a5fa;">4.</strong> “What should I invest in? ₹1,00,000, save ₹5,000/mo, moderate risk, goal: retirement” → get_investment_suggestions</li>
+      <li style="padding-left: 0;"><strong style="color:#60a5fa;">5.</strong> “How can I improve my financial situation?” → financial_advisor</li>
+    </ol>
+    <p style="margin-top: 1rem;">Natural language drives tool selection; widgets present structured results.</p>
+  </div>
+
+  <!-- 12. Example interactions -->
+  <div class="slide content-left" data-slide="12">
+    <h2>Example Interactions</h2>
+    <div class="example-block">
+      <strong>User:</strong> Upload my credit report.<br>
+      <strong>System:</strong> Invokes upload_credit_report.<br>
+      <strong>Output:</strong> Credit Report Summary — score 720, total debt ₹2,00,000
+    </div>
+    <div class="example-block">
+      <strong>User:</strong> Analyze my loans and suggest a payoff strategy.<br>
+      <strong>System:</strong> Invokes analyze_loans_and_suggest_closure_strategy.<br>
+      <strong>Output:</strong> Loan Closure Strategy — Avalanche method, 24 months, interest savings
+    </div>
+    <div class="example-block">
+      <strong>User:</strong> What should I invest in? ₹1,00,000, save ₹5,000/month.<br>
+      <strong>System:</strong> Invokes get_investment_suggestions.<br>
+      <strong>Output:</strong> Investment Suggestions widget with allocations
+    </div>
+  </div>
+
+  <!-- 13. Live demo -->
+  <div class="slide content-left" data-slide="13">
+    <h2>Live Demo</h2>
+    <p>Run <span class="code">npm run dev</span> and open <span class="code">http://localhost:3000</span> (NitroStudio).</p>
+    <p style="margin-top: 1rem;">Suggested prompts:</p>
+    <ul class="detail-list">
+      <li>Upload my credit report (use sample JSON as needed)</li>
+      <li>Store my financial profile: salary ₹75,000, expenses rent ₹20,000, groceries ₹6,000</li>
+      <li>Analyze my loans and suggest a payoff strategy</li>
+      <li>What should I invest in? ₹1,00,000, save ₹5,000/month, risk: moderate, goal: retirement</li>
+      <li>How can I improve my credit score?</li>
+    </ul>
+  </div>
+
+  <!-- 14. Risks & limitations -->
+  <div class="slide content-left" data-slide="14">
+    <h2>Risks & Limitations</h2>
+    <p style="margin-bottom: 1rem; text-align: left;">Current scope exclusions and known gaps.</p>
+    <ul class="detail-list">
+      <li><strong>External integrations</strong> — Currency, stock, bank, and credit services in <span class="code">financial-apis.ts</span> are placeholders; production would require live API integrations</li>
+      <li><strong>Bank and credit-bureau connectivity</strong> — Credit reports are upload-only (JSON); no direct integration with bureaus or banks</li>
+      <li><strong>Data dependency</strong> — Advisor quality depends on completeness of stored profile and uploads; incomplete data may yield generic or suboptimal advice</li>
+      <li><strong>Disclaimer</strong> — Output is for informational and educational use only; not certified financial, tax, or legal advice</li>
+      <li><strong>Persistence</strong> — User state is in-memory per session; no database or cross-session persistence in current build</li>
+      <li><strong>Input validation</strong> — Logic assumes reasonable inputs; edge cases and invalid data may not be fully handled</li>
+    </ul>
+  </div>
+
+  <!-- 15. Roadmap -->
+  <div class="slide content-left" data-slide="15">
+    <h2>Recommendations & Roadmap</h2>
+    <ul class="detail-list">
+      <li>Replace placeholders in <span class="code">src/integrations/financial-apis.ts</span> with production currency, stock, bank, or credit APIs</li>
+      <li>Extend or refine widgets in <span class="code">src/widgets/app/</span></li>
+      <li>Expand prompts (finance, loan, advisor) for additional scenarios and guardrails</li>
+      <li>Enable tool chaining so the advisor can run multiple tools in one conversation (e.g. full financial health check)</li>
+    </ul>
+  </div>
+
+  <!-- 16. Closing -->
+  <div class="slide title-slide" data-slide="16">
+    <h1>Thank You</h1>
+    <p class="subtitle" style="margin-top: 0.5rem;">AI Personal Finance & Loan Advisor — NitroStack MCP</p>
+    <p style="margin-top: 2rem; font-size: 0.95rem; color: #64748b;">Questions and discussion</p>
+  </div>
+
+  <nav class="nav" aria-label="Slide navigation">
+    <button type="button" id="prev">Previous</button>
+    <button type="button" id="next">Next</button>
+  </nav>
+  <span class="slide-num" id="slideNum">1 / 16</span>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const total = slides.length;
+    let current = 0;
+
+    function show(i) {
+      current = (i + total) % total;
+      slides.forEach((s, k) => s.classList.toggle('active', k === current));
+      document.getElementById('slideNum').textContent = (current + 1) + ' / ' + total;
+    }
+    document.getElementById('prev').addEventListener('click', () => show(current - 1));
+    document.getElementById('next').addEventListener('click', () => show(current + 1));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(current + 1); }
+    });
+    show(0);
+  </script>
+</body>
+</html>
