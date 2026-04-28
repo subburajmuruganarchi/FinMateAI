@@ -1,475 +1,361 @@
-# AI Personal Finance & Loan Advisor
+# Finmate
 
-This project demonstrates an MCP-powered agent workflow for **personal finance management, loan analysis, and investment planning**—credit reports, budgets, loans, investments, and conversational guidance in one place.
+Model Context Protocol (MCP) server for **personal finance, loan analysis, and investment guidance**: credit and bank uploads, budgets, expenses, loan EMIs, eligibility, comparisons, payoff strategies, and a conversational financial advisor. Built with **NitroStack**; user context is held in an in-process **UserStateService** (tool-chaining across calls), with **Zod** validation on tools, structured logging, and **Next.js** widgets under `src/widgets/app/`.
 
-**Architecture:**
+## Summary
 
-User / NitroStudio → MCP server (tools + prompts + resources) → AI advisor → widgets and structured outputs
+**FinanceModule**, **LoanModule**, and **AdvisorModule** expose **ten tools** — six finance (`calculate_budget`, `analyze_expenses`, `upload_credit_report`, `upload_bank_statement`, `store_user_financial_profile`, `get_investment_suggestions`) and four loan (`calculate_loan_payment`, `check_loan_eligibility`, `compare_loan_options`, `analyze_loans_and_suggest_closure_strategy`). **Four resources** (`finance://categories`, `finance://budget_guidelines`, `loan://types`, `loan://eligibility_criteria`), **three prompts** (`finance_advisor`, `loan_advisor`, `financial_advisor`), widgets mapped via `@Widget` in tools/resources, **pdf-parse** for PDF ingestion where applicable, **dotenv** / **ConfigModule** for configuration, and a singleton **UserStateService** for profile and cross-tool continuity (no MongoDB in this repo). Health: **system** (uptime, memory). Unit tests: add under `src/modules/**/__tests__/` when you introduce them (not shipped in this tree).
 
+## Tech stack
 
+| Layer | Technology |
+| --- | --- |
+| Runtime | Node.js **20.x** LTS recommended (or **18.x** per NitroStack docs) |
+| Language | **TypeScript** (ESM) |
+| Framework | **NitroStack MCP** (`@nitrostack/core`, `@nitrostack/cli`) |
+| State | In-memory **UserStateService** — profiles, loans, credit/score hints for chaining |
+| Validation | **Zod** |
+| Parsing | **pdf-parse** (credit/bank PDF paths in finance tools) |
+| Config | **dotenv** + **ConfigModule** — optional `.env` at project root |
+| Integrations | Placeholder services in `src/integrations/financial-apis.ts` (currency, stocks, banks — swap for production APIs) |
+
+## Business pain point
+
+Households and advisors struggle when:
+
+- **Financial signals live in different places** — salary in spreadsheets, loans on portals, credit health in PDFs — so nothing composes into one actionable picture.
+- **Loan math and payoff order** need repeatable EMI, DTI, and avalanche/snowball logic without rebuilding calculators per conversation.
+- **Assistants need one contract** — not six bookmarked URLs — to run budget → eligibility → investment hints in a single session.
+
+Finmate exposes **one MCP surface** so NitroStudio (or any MCP client) can drive **upload/profile → analysis → widgets** with shared user state instead of copy-pasting numbers every turn.
+
+## Why NitroStack
+
+| Theme | Detail |
+| --- | --- |
+| Focused surface | Finance + loan tools + resources + advisor prompts; clear Zod contracts and `@Widget` bindings. |
+| Safety | Input schemas on tools; logging via `ExecutionContext`; no raw SQL (state is in-memory maps). |
+| Session continuity | **UserStateService** lets eligibility and closure tools reuse stored income, debts, and scores when the user does not retype them. |
+| Less plumbing | NitroStack handles MCP wiring, modules, health; domain stays in tools and prompts. |
+
+## Architecture
 
 ```
-User ──► NitroStudio ──► MCP server (STDIO + HTTP)
-                              │
-         ┌────────────────────┼────────────────────┐
-         ▼                    ▼                    ▼
-   Finance / Loan tools   Prompts / resources   User state
-         │                    │                    │
-         └────────────────────┴────────────────────┘
-                              │
-                              ▼
-                    Next.js widgets
+┌─────────────────────────────────────────────────────────────┐
+│  Client: NitroStudio or any MCP-capable client              │
+└────────────────────────────┬────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────┐
+│  NitroStack MCP server — `ai-personal-finance-loan-advisor` │
+│  (v1.0.0)                                                   │
+│  ├── Root: `AppModule` — ConfigModule, `UserStateService`,  │
+│  │        system health                                     │
+│  ├── Finance — tools, resources, prompts                    │
+│  ├── Loan — tools, resources, prompts                       │
+│  └── Advisor — prompts (`financial_advisor`)                │
+└────────────────────────────┬────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────┐
+│  UI: Next.js widgets under `src/widgets/app/`               │
+└────────────────────────────┬────────────────────────────────┘
+                             │
+                             ▼
+┌─────────────────────────────────────────────────────────────┐
+│  Data: UserStateService (in-memory); file uploads in-tool;  │
+│  optional future DB/API via integrations                     │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## Built With
+**Tools:** `calculate_budget`, `analyze_expenses`, `upload_credit_report`, `upload_bank_statement`, `store_user_financial_profile`, `get_investment_suggestions`, `calculate_loan_payment`, `check_loan_eligibility`, `compare_loan_options`, `analyze_loans_and_suggest_closure_strategy` · **Resources:** `finance://categories`, `finance://budget_guidelines`, `loan://types`, `loan://eligibility_criteria` · **Prompts:** `finance_advisor`, `loan_advisor`, `financial_advisor`
 
-This example was built using **NitroStack**, a framework for building MCP-powered agent workflows.
+**Widgets:** `finance-budget-result`, `finance-expense-analysis`, `credit-report-summary`, `bank-statement-analysis`, `investment-suggestions`, `loan-payment-result`, `loan-eligibility-result`, `loan-comparison-result`, `loan-closure-strategy` — plus resource widgets such as `finance-categories`, `loan-types` where decorated.
 
-- **Documentation:** https://docs.nitrostack.ai  
-- **Quick start:** https://docs.nitrostack.ai/quick-start  
-- **NitroStack on GitHub:** https://github.com/nitrocloudofficial/nitrostack
+**Manifest:** `src/widgets/widget-manifest.json` (may include template entries; align with `@Widget` names in code when publishing.)
 
----
+**Data:** No database required for local dev; optional `.env` for future API keys (see Environment variables). Sample payloads: **USAGE_GUIDE.md**.
 
-## What's Inside
+## Data layer
 
-This application provides complete financial management capabilities:
+### User state and uploads
 
-- **Credit Report Analysis** — Upload and analyze credit reports
-- **Loan Management** — Calculate EMIs, analyze loans, and get closure strategies
-- **Budget Tracking** — Calculate budgets and analyze expenses
-- **Investment Planning** — Get personalized investment suggestions
-- **AI Financial Advisor** — Chat with an AI advisor for financial guidance
-- **Interactive Widgets** — UI components for all analyses
+| Feature | Implementation |
+| --- | --- |
+| Profile & chaining | **UserStateService** (`src/services/user-state.service.ts`) stores per-user profile, loans, income/expenses, credit score hints — keyed by session/user id from context when present, else `default_user`. |
+| Credit / bank | **upload_credit_report** / **upload_bank_statement** parse structured or PDF content and feed state + widgets. |
+| External rates | **CurrencyService** / placeholders in `src/integrations/financial-apis.ts` — replace with live APIs for production rates and quotes. |
+
+### Scoring & policy rules (loans)
+
+**analyze_loans_and_suggest_closure_strategy** builds **avalanche** (highest interest first) and **snowball** (smallest balance first) plans, compares **total interest saved**, recommends the better of the two (`recommended_method`), surfaces DTI-style metrics where inputs allow, and projects payoff timelines. **check_loan_eligibility** combines income, existing monthly debt, modeled EMI for the requested loan, and credit score (from input or **UserStateService**). Tune thresholds in `loan.tools.ts` if your product rules differ.
+
+## Prerequisites
+
+- Node.js **20.x** LTS (or **18.x** per NitroStack docs)
+- npm **9+** (see NitroStack Quick Start)
+- Optional: `npm i -g tsx` for ad-hoc scripts
 
 ## Setup
 
-Prerequisites match the [official docs](https://docs.nitrostack.ai/quick-start):
-
-- **Node.js** 20.x LTS recommended (18.x or 20.x supported; see [Installation](https://docs.nitrostack.ai/installation))
-- **npm** 9 or higher
-- Optional: **`tsx`** globally — `npm i tsx -g`
-
-### Install the NitroStack CLI
-
-Per [Installation](https://docs.nitrostack.ai/installation):
+### CLI
 
 ```bash
 npm install -g @nitrostack/cli
 nitrostack-cli --version
 ```
 
-Scaffold a **new** project anytime with:
+### New project (Quick Start)
 
 ```bash
 npx @nitrostack/cli init my-server
 cd my-server
-```
-
-(This repo is already a NitroStack project; use the steps below instead of `init`.)
-
-### Install dependencies (this repo)
-
-```bash
-# Root and widgets (recommended — matches docs)
 nitrostack-cli install
 ```
 
-Or:
+### This repository
 
 ```bash
+cd my-project
 npm install
 npm run install:all
 ```
 
-(`install:all` runs `nitrostack-cli install` from this project’s `package.json`.)
+No database URI is required out of the box. Add a `.env` when you wire real APIs (see Environment variables). This repo may not ship `.env.example`.
 
-### Run the project
+### NitroStudio
 
-1. Download **NitroStudio** from [nitrostack.ai/studio](https://nitrostack.ai/studio).
-2. Open NitroStudio.
+Open [nitrostack.ai/studio](https://nitrostack.ai/studio) and point Studio at the folder that contains this repo’s **package.json** and **src/** (the project root for this MCP app).
 
-## Join the community
+### Optional sample data
 
-Links from [nitrostack.ai](https://nitrostack.ai):
+Use **USAGE_GUIDE.md** for JSON shapes and example credit/bank payloads. There are no MongoDB seed scripts in this repository.
 
-- **Discord:** https://discord.gg/uVWey6UhuD  
-- **X:** https://x.com/nitrostackai  
-- **YouTube:** https://www.youtube.com/@nitrostack  
-- **LinkedIn:** https://linkedin.com/company/nitrostack-ai/
+## Run
 
----
+### Development
 
-## Project structure
+Prefer **NitroStudio** with the project root above.
+
+Or from the repo root:
+
+```bash
+npm run dev
+```
+
+(`nitrostack-cli dev` in `package.json`.)
+
+### Production
+
+```bash
+npm run build
+npm start
+```
+
+Skip forced rebuild:
+
+```bash
+npm run start:prod
+```
+
+## Environment variables
+
+| Variable | Description | Notes |
+| --- | --- | --- |
+| *(optional)* `.env` | API keys for future integrations | Add when connecting `financial-apis.ts` to live providers |
+| `NODE_ENV` | `development` / `production` | Affects typical Node/NitroStack behavior |
+| Logging | Set via **McpApp** `logging.level` in `app.module.ts` | Default `info` |
+
+No **MONGODB_URI** — persistence is in-memory unless you extend the codebase.
+
+## Deployment
+
+1. **Build:** `npm run build`
+2. **Configure:** place `.env` at project root if using external APIs
+3. **Run:** `npm start` or `npm run start:prod` (keep cwd stable for `.env` resolution under PM2/systemd)
+4. **Client:** point NitroStudio (or other MCP client) at **this** directory (`package.json` + `src/`), not a parent folder
+
+## Troubleshooting
+
+### MCP connection / Studio
+
+If Studio fails to connect: ensure the project path is **this repo root** (the folder with `package.json`), not a parent directory.
+
+Check **`.mcp-bootstrap-error.log`** in the project root if present.
+
+```bash
+cd /path/to/my-project
+npm run dev
+```
+
+Watch stderr for missing deps or port conflicts. After `src/` changes, rebuild or restart dev and reconnect Studio.
+
+### Empty widgets / tool errors
+
+For finance or loan widgets: open the tool trace in Studio; verify inputs match Zod schemas (e.g. numeric salary, expense arrays). For **upload_credit_report**, supply valid JSON or PDF per **USAGE_GUIDE.md**. For eligibility with stored data, run **store_user_financial_profile** or uploads first so **UserStateService** has income and debts.
+
+### User state
+
+| Context | Action |
+| --- | --- |
+| Defaults | Tools fall back to `default_user` and demo defaults when session/user id is absent |
+| Fresh session | In-memory state resets on server restart — document for users who expect persistence |
+
+## Testing
+
+- **Manual prompts:** exercise flows in NitroStudio using phrases from **Example interactions** below and **USAGE_GUIDE.md**
+- **Automated:** add unit tests beside modules (e.g. EMI math, budget aggregation); none are committed in this snapshot
+
+## Tools reference
+
+| Tool | Description |
+| --- | --- |
+| `calculate_budget` | Income vs expenses; savings % · widget **finance-budget-result** |
+| `analyze_expenses` | Category breakdown and insights · **finance-expense-analysis** |
+| `upload_credit_report` | Parse credit report → summary widget · **credit-report-summary** |
+| `upload_bank_statement` | Parse bank statement → analysis · **bank-statement-analysis** |
+| `store_user_financial_profile` | Persist salary, loans, expenses for chained tools |
+| `get_investment_suggestions` | Goal/risk-aware suggestions · **investment-suggestions** |
+| `calculate_loan_payment` | EMI and totals · **loan-payment-result** |
+| `check_loan_eligibility` | DTI-style checks using inputs or stored profile · **loan-eligibility-result** |
+| `compare_loan_options` | Side-by-side comparison · **loan-comparison-result** |
+| `analyze_loans_and_suggest_closure_strategy` | Multi-loan payoff plan · **loan-closure-strategy** |
+
+## About
+
+Finmate is a NitroStack MCP server for budgets, credit/bank ingestion, loans, investments, and advisor prompts — with in-memory session state and Next.js widgets.
+
+## Resources
+
+| Resource | Link |
+| --- | --- |
+| Alternate / narrative layout | **README_V2.md** |
+| Usage & sample payloads | **USAGE_GUIDE.md** |
+| Quick reference | **QUICK_START.md** |
+| Discord | [discord.gg/uVWey6UhuD](https://discord.gg/uVWey6UhuD) |
+| NitroStack (GitHub) | [github.com/nitrocloudofficial/nitrostack](https://github.com/nitrocloudofficial/nitrostack) |
+| Docs | [Quick Start](https://docs.nitrostack.ai/quick-start) · [Install](https://docs.nitrostack.ai/installation) |
+
+## Developer reference
+
+### Learning path
+
+1. `src/app.module.ts` → **FinanceModule**, **LoanModule**, **AdvisorModule**
+2. `finance.tools.ts` / `loan.tools.ts` — `@Tool`, `@Widget`, **Zod**
+3. `user-state.service.ts` — chaining for eligibility and closure
+4. `finance.resources.ts`, `loan.resources.ts` — `@Resource` URIs
+5. `advisor.prompts.ts` — **financial_advisor** orchestration hints for the model
+6. Match `src/widgets/app/*` to `@Widget('…')` names
+
+### Project structure
 
 ```
 src/
-├── modules/
-│   ├── finance/                    # Finance management module
-│   │   ├── finance.module.ts
-│   │   ├── finance.tools.ts        # Budget, expenses, credit report, investments
-│   │   ├── finance.resources.ts   # Categories, budget guidelines
-│   │   └── finance.prompts.ts     # Financial advice prompts
-│   ├── loan/                       # Loan management module
-│   │   ├── loan.module.ts
-│   │   ├── loan.tools.ts          # Loan analysis, EMI, eligibility, closure strategy
-│   │   ├── loan.resources.ts      # Loan types, eligibility criteria
-│   │   └── loan.prompts.ts        # Loan advice prompts
-│   ├── advisor/                    # AI advisor module
-│   │   ├── advisor.module.ts
-│   │   └── advisor.prompts.ts     # Main financial advisor chat agent
-│   └── calculator/                 # Calculator module (from template)
-├── widgets/                        # Next.js UI widgets
-│   └── app/
-│       ├── credit-report-summary/      # Credit report widget
-│       ├── finance-budget-result/      # Budget analysis widget
-│       ├── finance-expense-analysis/   # Expense analysis widget
-│       ├── loan-payment-result/        # Loan payment widget
-│       ├── loan-eligibility-result/    # Eligibility widget
-│       ├── loan-closure-strategy/      # Loan payoff strategy widget
-│       └── investment-suggestions/     # Investment recommendations widget
-├── integrations/                   # External API integrations
-│   └── financial-apis.ts          # Currency, stock, bank, credit services
-├── app.module.ts                  # Root @McpApp module
-└── index.ts                       # Application bootstrap
+├── index.ts
+├── app.module.ts                 # ai-personal-finance-loan-advisor
+├── health/system.health.ts
+├── services/user-state.service.ts
+├── integrations/financial-apis.ts
+└── modules/
+    ├── finance/
+    │   └── finance.{module,tools,resources,prompts}.ts
+    ├── loan/
+    │   └── loan.{module,tools,resources,prompts}.ts
+    └── advisor/
+        └── advisor.{module,prompts}.ts
+src/widgets/
+├── widget-manifest.json
+└── app/   …widgets listed above…
 ```
 
-## Available features
+### Resource & prompts
 
-### Finance tools
+| Kind | Names |
+| --- | --- |
+| Resources | `finance://categories`, `finance://budget_guidelines`, `loan://types`, `loan://eligibility_criteria` |
+| Prompts | `finance_advisor`, `loan_advisor`, `financial_advisor` |
 
-#### `upload_credit_report`
+### Health checks
 
-Upload and parse credit report JSON files. Extracts credit score, accounts, payment history, and provides recommendations.
+| Name | Role |
+| --- | --- |
+| **system** | Uptime, memory · `up` / `degraded` if heap pressure |
 
-**Usage:**
-
-```
-Upload my credit report
-```
-
-**Result:** Credit Report Summary widget showing:
-
-- Credit score and rating
-- Total debt
-- Payment history analysis
-- Credit utilization rate
-- Personalized recommendations
-
-#### `store_user_financial_profile`
-
-Store user financial profile including salary, expenses, loans, and credit information.
-
-**Usage:**
-
-```
-Store my financial profile: salary ₹75,000/month, expenses include rent ₹20,000, groceries ₹6,000
-```
-
-**Result:** Profile summary with debt-to-income ratio and available savings.
-
-#### `calculate_budget`
-
-Calculate monthly budget based on income and expenses.
-
-**Usage:**
-
-```
-Calculate my budget: income ₹50,000, expenses: rent ₹15,000, groceries ₹6,000
-```
-
-**Result:** Budget breakdown widget with savings percentage and recommendations.
-
-#### `analyze_expenses`
-
-Analyze expense patterns and provide insights.
-
-**Usage:**
-
-```
-Analyze my expenses
-```
-
-**Result:** Expense analysis widget showing category breakdown and insights.
-
-#### `get_investment_suggestions`
-
-Get personalized investment suggestions based on financial profile, risk tolerance, and goals.
-
-**Usage:**
-
-```
-What should I invest in? I have ₹1,00,000 available and save ₹5,000/month. Risk: moderate. Goal: retirement.
-```
-
-**Result:** Investment suggestions widget with specific recommendations and allocations.
-
-### Loan tools
-
-#### `analyze_loans_and_suggest_closure_strategy` — main feature
-
-Analyze all user loans, calculate EMIs, prioritize by interest rate, and suggest optimal closure/payoff strategy.
-
-**Usage:**
-
-```
-Analyze my loans and suggest a payoff strategy
-```
-
-**Result:** Loan Closure Strategy widget showing:
-
-- Total debt and monthly payments
-- Debt-to-income ratio
-- Recommended payoff order (Avalanche or Snowball method)
-- Timeline to debt freedom
-- Total interest savings
-- Monthly payment allocation plan
-
-#### `calculate_loan_payment`
-
-Calculate monthly loan payment (EMI) based on principal, interest rate, and term.
-
-**Usage:**
-
-```
-Calculate loan payment: principal ₹20,00,000, rate 4.5%, term 30 years
-```
-
-**Result:** Loan payment widget with total interest and payment breakdown.
-
-#### `check_loan_eligibility`
-
-Assess loan eligibility based on income, debt, and credit score.
-
-**Usage:**
-
-```
-Check if I'm eligible for a ₹20,00,000 mortgage. Income: ₹7,50,000, credit score: 720
-```
-
-**Result:** Eligibility widget with approval probability and recommendations.
-
-#### `compare_loan_options`
-
-Compare multiple loan options to find the best deal.
-
-**Usage:**
-
-```
-Compare these loan options: Bank A 4.5% vs Bank B 4.25%
-```
-
-**Result:** Comparison widget showing best option and savings.
-
-### Advisor
-
-#### `financial_advisor`
-
-AI-powered personal finance and loan advisor chat agent. Provides comprehensive financial guidance.
-
-**Usage:**
-
-```
-How can I improve my credit score?
-What's the best way to pay off my debt?
-Should I invest in stocks or bonds?
-```
-
-**Result:** Personalized financial advice based on your situation.
-
-### Resources
-
-- `finance://categories` — Standard financial expense categories
-- `finance://budget_guidelines` — Budget allocation guidelines (50/30/20 rule)
-- `loan://types` — Information about different loan types
-- `loan://eligibility_criteria` — Loan eligibility requirements
-
-## Widgets
-
-All tools automatically display interactive widgets:
-
-1. **credit-report-summary** — Credit score, debt, payment history visualization
-2. **finance-budget-result** — Budget breakdown with savings percentage
-3. **finance-expense-analysis** — Expense category breakdown with insights
-4. **loan-payment-result** — Loan payment calculation with interest breakdown
-5. **loan-eligibility-result** — Eligibility assessment with recommendations
-6. **loan-closure-strategy** — Complete loan payoff plan with timeline
-7. **investment-suggestions** — Personalized investment recommendations
-
-## User workflow
-
-### Complete example workflow
-
-1. **Upload Credit Report**
-
-   ```
-   Upload my credit report
-   ```
-
-   → See credit score, debt, and recommendations
-
-2. **Store Financial Profile**
-
-   ```
-   Store my profile: salary ₹75,000, rent ₹20,000, credit card ₹50,000
-   ```
-
-   → Profile stored for analysis
-
-3. **Analyze Loans**
-
-   ```
-   Analyze my loans and suggest payoff strategy
-   ```
-
-   → See optimal payoff plan with timeline
-
-4. **Get Investment Advice**
-
-   ```
-   What should I invest in? I have ₹1,00,000, save ₹5,000/month, risk: moderate
-   ```
-
-   → See personalized investment recommendations
-
-5. **Chat with Advisor**
-
-   ```
-   How can I improve my financial situation?
-   ```
-
-   → Get comprehensive financial guidance
-
-## Commands
-
-See [Common commands](https://docs.nitrostack.ai/quick-start#common-commands) in the docs.
-
-```bash
-# Installation (root + widgets)
-npm install
-npm run install:all      # or: nitrostack-cli install
-
-# Build / production
-npm run build            # or: nitrostack-cli build
-npm start                # build then production server (nitrostack-cli start)
-
-# CLI extras
-nitrostack-cli generate types    # TypeScript types for widgets (see docs)
-
-# Upgrade NitroStack packages
-npm run upgrade          # runs: nitrostack-cli upgrade
-
-# Widgets (subproject under src/widgets)
-npm run widget <command>   # e.g. npm run widget install
-npm run widget add <pkg>
-```
+NitroStudio → Health Checks.
 
 ## Example interactions
 
-### Upload credit report
+### Budget
 
-```
-User: "Upload my credit report"
-AI: [Calls upload_credit_report tool]
-Result: Credit Report Summary widget showing score 720, total debt ₹2,00,000
-```
+**User:** “Calculate my budget: income ₹50,000, rent ₹15,000, groceries ₹6,000.”  
+→ `calculate_budget(...)` → **finance-budget-result**
 
-### Analyze loans
+### Loans & payoff
 
-```
-User: "Analyze my loans and suggest a payoff strategy"
-AI: [Calls analyze_loans_and_suggest_closure_strategy tool]
-Result: Loan Closure Strategy widget with Avalanche method, 24 months to freedom
-```
+**User:** “Analyze my loans and suggest a payoff strategy.”  
+→ `analyze_loans_and_suggest_closure_strategy(...)` → **loan-closure-strategy**
 
-### Get investment advice
+### Advisor
 
-```
-User: "What should I invest in? I have ₹1,00,000 and save ₹5,000/month"
-AI: [Calls get_investment_suggestions tool]
-Result: Investment Suggestions widget with 401k, Roth IRA, Index Funds recommendations
-```
+**User:** “How can I improve my credit score?”  
+→ use **financial_advisor** prompt → structured guidance; combine with **upload_credit_report** when data is available
 
-### Chat with advisor
+### Investments
 
-```
-User: "How can I improve my credit score?"
-AI: [Uses financial_advisor prompt]
-Result: Comprehensive advice on credit improvement strategies
-```
+**User:** “What should I invest in? ₹1,00,000 lump sum, save ₹5,000/month, moderate risk, retirement goal.”  
+→ `get_investment_suggestions(...)` → **investment-suggestions**
 
-## Documentation
+## Code map
 
-- **USAGE_GUIDE.md** — Complete usage guide with sample data formats
-- **QUICK_START.md** — Quick reference for finding tools in NitroStudio
+| Area | File |
+| --- | --- |
+| Finance tools | `src/modules/finance/finance.tools.ts` |
+| Loan tools | `src/modules/loan/loan.tools.ts` |
+| Finance resources | `src/modules/finance/finance.resources.ts` |
+| Loan resources | `src/modules/loan/loan.resources.ts` |
+| Prompts | `finance.prompts.ts`, `loan.prompts.ts`, `advisor.prompts.ts` |
+| Modules | `finance.module.ts`, `loan.module.ts`, `advisor.module.ts` |
+| Root | `app.module.ts` |
 
-## Features overview
+## Extend & next steps
 
-### Credit report analysis
-
-- Upload JSON credit reports
-- Extract credit score, accounts, payment history
-- Calculate utilization rate
-- Provide improvement recommendations
-
-### Loan management
-
-- Calculate EMIs for any loan
-- Analyze multiple loans simultaneously
-- Compare Avalanche vs Snowball payoff methods
-- Generate optimal closure strategies
-- Calculate interest savings
-
-### Budget & expenses
-
-- Calculate monthly budgets
-- Analyze expense patterns
-- Track spending by category
-- Get savings recommendations
-
-### Investment planning
-
-- Personalized investment suggestions
-- Risk-based allocation
-- Goal-oriented recommendations (retirement, education, etc.)
-- Time horizon consideration
-
-### AI advisor
-
-- Context-aware financial guidance
-- Answers questions about budgeting, saving, investing, debt
-- Uses uploaded financial data for personalized advice
-- Guides users through financial workflows
-
-## Next steps
-
-1. **Test the application** — Download NitroStudio from [nitrostack.ai/studio](https://nitrostack.ai/studio) and open it
-2. **Upload sample data** — Use the sample JSON formats in USAGE_GUIDE.md
-3. **Try all tools** — Explore each tool in the Tools tab
-4. **Chat with advisor** — Ask financial questions in the Chat tab
-5. **Customize widgets** — Edit widget files in `src/widgets/app/`
-6. **Add real APIs** — Replace placeholders in `src/integrations/`
+- Persist **UserStateService** to Redis/Postgres for multi-instance deployments
+- Replace **financial-apis** placeholders with live market and credit-bureau APIs (with compliance review)
+- Add **Vitest** tests for EMI, budget, and scoring helpers
+- Optional **Calculator** module exists under `src/modules/calculator/` but is **not** imported in `AppModule` — register if you need it
 
 ## Tips
 
-- **Natural language:** Chat naturally — the AI understands context
-- **File uploads:** Credit reports can be uploaded as JSON files
-- **Widgets:** All tools automatically show interactive widgets
-- **Multiple tools:** Chain tools together for comprehensive analysis
-- **Save results:** Copy results from widgets for your records
+- Restarting the server clears in-memory state — set expectations for demos
+- Use **financial_advisor** for full-session guidance; keep tool **examples** updated for model steering
+- Align **widget-manifest.json** with real `@Widget` routes before publishing widgets
 
-## What this app does
+## Commands
 
-- **Credit report uploads** — Upload and analyze credit reports
-- **Loan analysis** — Calculate EMIs and get payoff strategies
-- **Salary & expense tracking** — Track income and expenses
-- **Loan closure strategies** — Optimal debt payoff plans
-- **Investment suggestions** — Personalized investment advice
-- **Interactive widgets** — UI for all analyses
-- **AI advisor** — Chat with a financial advisor using uploaded data
+```bash
+npm install && npm run install:all
+npm run dev
+npm run build && npm start    # or npm run start:prod
+npm run upgrade
+npm run widget -- <args>
+```
 
----
+CLI: [Install](https://docs.nitrostack.ai/installation) · [Init](https://docs.nitrostack.ai/quick-start) · [Dev](https://docs.nitrostack.ai/quick-start)
 
-**Start managing your finances smarter.**
+## Roadmap
 
-Download NitroStudio from [nitrostack.ai/studio](https://nitrostack.ai/studio) and open it to get started.
+- Durable user store and optional multi-tenant isolation
+- Live market, FX, and lender connectivity
+- Stronger audit trail for advisory outputs (disclaimers, jurisdiction)
+- Automated test suite and CI
+- Optional HTTP transport (see NitroStack deployment docs)
+
+## Contributing
+
+Issues and PRs welcome for substantial changes. Preserve: **Zod** tool schemas, **UserStateService** semantics for chaining, **@Widget** names aligned with `src/widgets/app/`, and clear logging — keep docs (**USAGE_GUIDE.md**, this file) in sync when behavior changes.
+
+## Conclusion
+
+**Finmate** is an MCP server for personal finance and loan workflows with NitroStack, in-memory session state, file uploads, and Next.js widgets. Use it standalone, with **NitroStudio**, or as a reference for building finance MCP surfaces.
+
+**NitroStack:** [nitrostack.ai](https://nitrostack.ai) · [Docs](https://docs.nitrostack.ai)
